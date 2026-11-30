@@ -1,0 +1,68 @@
+select avg(pensja) from EMPLOYEE;
+select avg(pensja), count(JOB_POSITION_ID) as "liczba pracowników" from EMPLOYEE group by JOB_POSITION_ID;
+select avg(year(current_date())-year(birth_date)), DEPARTMENT_ID from EMPLOYEE group by DEPARTMENT_ID;
+select sum(pensja) from EMPLOYEE group by DEPARTMENT_ID;
+select avg(pensja), JOB_POSITION_ID from EMPLOYEE group by JOB_POSITION_ID having count(JOB_POSITION_ID)>=3 AND avg(pensja) >3000;
+SELECT DEPARTMENT_ID,COUNT(DISTINCT pensja) AS liczba_roznych_pensji from EMPLOYEE group by DEPARTMENT_ID having count(*)>4 order by liczba_roznych_pensji asc;
+select DEPARTMENT_NAME, count(employee.EMPLOYEE_NAME) from department join employee on employee.DEPARTMENT_ID = department.DEPARTMENT_ID group by department.DEPARTMENT_NAME;
+SELECT DEPARTMENT_NAME,
+    GROUP_CONCAT(
+        CONCAT(FIRST_NAME, ' ', LAST_NAME)
+        SEPARATOR ', '
+    ) AS PRACOWNICY
+FROM department
+JOIN employee
+    ON employee.DEPARTMENT_ID = department.DEPARTMENT_ID
+GROUP BY DEPARTMENT_NAME;
+
+SELECT LAST_NAME, POSITION_NAME
+FROM employee
+NATURAL JOIN job_position
+WHERE BIRTH_DATE >= '1990-01-01'
+AND BIRTH_DATE < '2000-01-01';
+
+SELECT FIRST_NAME, LAST_NAME
+FROM employee e
+JOIN job_position
+WHERE POSITION_NAME = "Magazynier"
+order by BIRTH_DATE desc
+limit 5;
+
+SELECT
+    c1.FULL_NAME,
+    c2.FULL_NAME
+FROM client c1
+JOIN client c2
+    ON c2.CLIENT_ID = c1.CLIENT_ID + 5;
+    
+    SELECT 
+    jb.position_name, 
+    AVG(e.pensja) AS srednia_pensja
+FROM job_position jb
+JOIN employee e ON e.JOB_POSITION_ID = jb.JOB_POSITION_ID
+JOIN department d ON d.DEPARTMENT_ID = e.DEPARTMENT_ID
+WHERE d.DEPARTMENT_NAME NOT IN ('IT', 'HR')
+GROUP BY jb.position_name
+HAVING COUNT(e.EMPLOYEE_NAME) > 3;
+
+SELECT 
+    jp.POSITION_NAME AS stanowisko,
+    e.FIRST_NAME AS imie,
+    e.LAST_NAME AS nazwisko,
+    e.BIRTH_DATE AS data_urodzenia,
+    d.DEPARTMENT_NAME AS departament
+FROM employee e
+JOIN department d ON d.DEPARTMENT_ID = e.DEPARTMENT_ID
+JOIN job_position jp ON jp.JOB_POSITION_ID = e.JOB_POSITION_ID
+WHERE (e.JOB_POSITION_ID, e.BIRTH_DATE) IN (
+    SELECT JOB_POSITION_ID, MIN(BIRTH_DATE)
+    FROM employee
+    GROUP BY JOB_POSITION_ID
+)
+OR (e.JOB_POSITION_ID, e.BIRTH_DATE) IN (
+    SELECT JOB_POSITION_ID, MAX(BIRTH_DATE)
+    FROM employee
+    GROUP BY JOB_POSITION_ID
+)
+ORDER BY jp.POSITION_NAME, e.BIRTH_DATE;
+
